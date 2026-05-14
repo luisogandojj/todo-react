@@ -8,14 +8,21 @@ function App() {
 
   const addTodo = (text) => {
     if (text.trim() === "") return;
-    setTodos([...todos, { id: Date.now(), text, completed: false }]);
+    setTodos([...todos, { id: Date.now(), text, status: "pendiente" }]);
   };
 
-  const toggleTodo = (id) => {
+  const changeStatus = (id) => {
     setTodos(
-      todos.map((t) =>
-        t.id === id ? { ...t, completed: !t.completed } : t
-      )
+      todos.map((t) => {
+        if (t.id === id) {
+          let next;
+          if (t.status === "pendiente") next = "proceso";
+          else if (t.status === "proceso") next = "hecha";
+          else next = "pendiente";
+          return { ...t, status: next };
+        }
+        return t;
+      })
     );
   };
 
@@ -23,17 +30,15 @@ function App() {
     setTodos(todos.filter((t) => t.id !== id));
   };
 
-  const pendientes = todos.filter((t) => !t.completed).length;
-
   return (
     <div className="container">
       <h1>ToDo List</h1>
-      <p className="contador">Tareas pendientes: {pendientes}</p>
 
       <TodoForm addTodo={addTodo} />
-      <TodoList todos={todos} toggleTodo={toggleTodo} deleteTodo={deleteTodo} />
+      <TodoList todos={todos} changeStatus={changeStatus} deleteTodo={deleteTodo} />
     </div>
   );
 }
 
 export default App;
+
